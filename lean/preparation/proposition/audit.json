@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The domain includes r=4 and q=2. Theorem 4.2 uses r≥4, so the completed cycle has length at least five.",
+      "clause": "input-domain",
+      "conclusion": "The English ordered independent fibres and the Chinese 有序的纤维 and q 点独立集 agree with the Lean vertex and adjacency definitions.",
+      "definitions": "Vertex is Fin r × Fin q. Adjacent checks that one fibre index is the successor of the other, giving independent fibres and complete joins exactly between consecutive fibres.",
+      "dependencies": "The introduction on page 1 defines the path blow-up. Section 4.3 on page 9 allows the ordered fibre partition to be supplied.",
+      "hypotheses": "Valid checks both lower bounds and that the table has (r−1)q² entries, the number of forward edges.",
+      "nonvacuity": "At r=4 and q=2 there are eight vertices and twelve edges. Giving each edge its own unmarked class yields a valid root state.",
+      "quantifiers": "Both r≥4 and q≥2 vary with the input. Each valid header supplies the sizes of the ordered vertex fibres.",
+      "scope_and_credit": "The selected clause of §6 concerns variable q. The bounded number of nonsingleton classes occurs in the preceding clause.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Parsing first scans the available word and compares the actual number of blocks with the header. It rejects unterminated or noncanonical blocks, size mismatches, out-of-range codes and unused flag positions before using the sizes to enumerate vertices.",
+      "clause": "explicit-encoding",
+      "conclusion": "The binarized table matches both translations. A supplied ordered §4.3 instance translates by scanning edges and renumbering classes, and the table expands back to explicit vertices, edges and flags in polynomial time.",
+      "definitions": "A natural block wraps each binary digit with a preceding true marker and ends with false in marker position. A code 2j+b denotes class j and has positive sign at b=0 and negative sign at b=1.",
+      "dependencies": "Section 4.3 uses explicit lists. If the partition is absent, equal open neighbourhoods recover the fibres for r≥4, after which the equal sizes, path quotient and complete joins can be checked.",
+      "hypotheses": "Valid checks the size lower bounds, the exact edge count, that every class code is in range, and that every flag index is used. The formula (i·q+a)·q+b orders entries by fibre, tail, head.",
+      "nonvacuity": "Every explicit legal state admits consecutive vertex and class indices. If its word has length L, each edge code uses at least one bit, so M=(r−1)q²≤L and rq≤M by q(r−1)≥r.",
+      "quantifiers": "The decoder operates on a finite Boolean word. It reads three natural headers and exactly as many edge blocks as the third header specifies, then reads the flags from the remainder.",
+      "scope_and_credit": "The ordered version of §4.3 is the source input convention. The frozen manuscript specifies a particular polynomially equivalent binary serialization with malformed words rejected.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A class marked true can occur in a valid input. Its gain would have to be nonzero in a realization because the class contains an edge with distinct labels.",
+      "clause": "signed-state",
+      "conclusion": "The target requires f(v)−f(u)=σₑg_c and 2g_c=0 for marked classes. No constraint forbids equal or opposite gains across classes.",
+      "definitions": "The edge index selects the code, quotient by two selects the gain, and parity selects its sign. A true flag imposes gain j + gain j = 0.",
+      "dependencies": "Paper §2 on page 3 gives equation (2) and permits repeated gains up to sign. Theorem 4.2 explains why declarations exclude feasibility at this order.",
+      "hypotheses": "Code bounds and occurrence of every flag index make the class list a partition into nonempty parts, as required in English and Chinese.",
+      "nonvacuity": "For root states, using the actual edge difference for each singleton class satisfies the gain constraints of an induced split host.",
+      "quantifiers": "Each forward edge has an equation using a gain shared by its class, and every marked class has a doubling equation.",
+      "scope_and_credit": "The paper orients edges by vertex order. The fibre-first order gives the frozen forward orientation, and reversing an edge together with its sign preserves the equation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Corollary 3.3 identifies this as the minimum underlying graph host order for r≥4. At r=3 the completed C₄ has open twins and the stabilizer used in the proof has a different size.",
+      "clause": "host-order",
+      "conclusion": "The decision is existence of a signed realization at exactly (r+1)q vertices, as in both language versions.",
+      "definitions": "Realizable imposes Fintype.card A = (r+1)q, omission of zero, negation closure, injection of labels, and induced adjacency on distinct vertices. Closure under negation supplies symmetry because negation squares to the identity.",
+      "dependencies": "Equation (1) on page 1 defines induced Cayley realization. Corollary 3.3 on page 6 and Theorem 4.2 on page 8 cover the target order.",
+      "hypotheses": "The equations for all forward edges and declared classes hold simultaneously with inducedness in the same ambient group.",
+      "nonvacuity": "The root state is realizable on Z/(r+1) × Z/q by using the first r residues of the quotient and all q elements per fibre.",
+      "quantifiers": "The quantifiers range over a finite abelian group, its connection set, labels for all vertices, and class gains.",
+      "scope_and_credit": "The exact order refers to the minimum host for the underlying graph. The state is prescribed and the connection-set cardinality is unrestricted.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The endpoint fibres at indices 0 and r−1 have no join. Even at r=4 their difference is distinct from ±1 modulo r+1.",
+      "clause": "induced-labelling",
+      "conclusion": "The biconditional preserves edges and nonedges, including pairs inside each fibre and across nonconsecutive fibres.",
+      "definitions": "A pair is adjacent in the Cayley host exactly when the label difference in the given direction belongs to the connection set.",
+      "dependencies": "Page 1 equation (1) supplies the same difference condition, and Theorem 4.2 explicitly constructs the induced split host.",
+      "hypotheses": "The shared label map is injective. The connection set is symmetric and excludes zero, as both translations specify.",
+      "nonvacuity": "At labels (i,h_v) the difference belongs to {1,−1} × H exactly across consecutive occupied fibres.",
+      "quantifiers": "For the chosen group and connection set, the equivalence is tested on every ordered pair of distinct vertices.",
+      "scope_and_credit": "The target quantifies over all finite abelian hosts. The paper proves that feasible instances admit a split witness.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word has no legal header. A valid table with any declared involution survives parsing but is infeasible by Theorem 4.2.",
+      "clause": "decision-language",
+      "conclusion": "A malformed word is outside the language. A valid word has the accepted meaning in the English statement and the Chinese statement exactly when the prescribed realization exists.",
+      "definitions": "The markers and edge count determine the contents of a parse. The equality with encode inst enforces the canonical form of the natural blocks.",
+      "dependencies": "The explicit graph input appears in §4.3 and equivalence between fibre solutions and host realizations is Theorem 4.2.",
+      "hypotheses": "The parse and validity checks are prerequisites to verification of a realization certificate.",
+      "nonvacuity": "A root state at r=4,q=3 is accepted. The same table with any one involution flag set is a valid no-instance.",
+      "quantifiers": "A Boolean word is accepted exactly when an instance exists that encodes to that word and satisfies both Valid and Realizable.",
+      "scope_and_credit": "The binary language handles all words, as required by membership equivalence for polynomial-time many-one reductions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For composite q an accepting witness may use any abelian type of that order. Multiplication checks the product of supplied orders. At q=2 the same certificate works and Corollary 4.4 separately gives an affine linear algorithm.",
+      "clause": "np-membership",
+      "conclusion": "A verifier checks the factor product and residue ranges, absence of marked classes, agreement of signs in each forward class, the edge equations coordinatewise, and distinctness within fibres. The certificate takes O((rq+κ+1)(1+log q)²) bits. Parsing, multiplication, modular arithmetic and pair comparisons give a uniform polynomial-time verifier, and Theorem 4.2 gives soundness and completeness.",
+      "definitions": "InNP uses the marker encoding of the instance word followed by the certificate. A certificate gives cyclic factor orders d₁,…,d_t≥2 with product q and coordinates of h_v and δ_c in ∏ Z/d_i.",
+      "dependencies": "Theorem 4.2 page 8 and the first proof paragraph of Theorem 4.5 page 9 provide the certificate. The finite abelian group structure theorem provides cyclic factors and ordinary polynomial-time bit algorithms implement the checks on a deterministic Turing model.",
+      "hypotheses": "For length L and a valid input, M=(r−1)q²≤L, rq≤M, κ≤M and q≤L. The number of cyclic factors is at most log₂q, and each order and residue uses O(1+log q) bits.",
+      "nonvacuity": "Every realizing host gives H and coordinate data by Theorem 4.2. The decomposition into cyclic factors yields an accepting certificate even if the ambient group is nonsplit.",
+      "quantifiers": "The target requires one bound and one verifier for all words and all q, with an accepting certificate exactly on words in the language.",
+      "scope_and_credit": "Theorem 4.5 states its classification with q fixed. The exact same checks admit the displayed polynomial bound when q is supplied in §4.3 explicit input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An isolated vertex takes any colour. With m=0 the construction yields a root state at r=4. A malformed word for the source colourability language can map to a fixed valid no-instance at q=3, using one true flag.",
+      "clause": "np-hardness",
+      "conclusion": "A realization yields h_a=h_p+δ_u and h_b=h_p+δ_v by (7). The two heads in a fibre are distinct, so cancellation gives δ_u≠δ_v and the three elements of H give a proper colouring. Conversely set h_p=0, h_a=δ_u and h_b=δ_v using a proper colouring in Z/3. Marked pairs of fibres are disjoint, so complete each fibre bijectively and use actual differences for singleton gains. Theorem 4.2 gives a host, proving the reduction equivalence.",
+      "definitions": "For a graph K with m edges use q=3 and r=max(4,2m). At edge uv indexed j mark two arrows from a common p_j in fibre 2j to distinct a_j and b_j in fibre 2j+1. Name their classes u and v. Give every unmarked arrow its own class.",
+      "dependencies": "The proof of Theorem 4.5 on page 10 supplies this reduction and cites Garey, Johnson and Stockmeyer [17]. Composing with polynomial-time many-one reductions from arbitrary NP languages to 3-colourability proves ReducesTo for the universal source quantifier.",
+      "hypotheses": "Signs are positive, flags false and the only named classes are for vertices incident to an edge. After numbering classes consecutively, the 9(r−1) edge codes each have O(1+log r) bits, giving polynomial output length and construction time.",
+      "nonvacuity": "The edgeless graph yields a yes-instance and K₄ yields a no-instance by this equivalence. The reduction always uses the admitted ternary slice, so it establishes hardness of the language with q as input.",
+      "quantifiers": "For every Boolean-word language in NP the target requires a total polynomial-time map that preserves membership in both directions.",
+      "scope_and_credit": "The fixed ternary slice suffices for hardness. The theorem also covers fixed q>3 and supplies an optional larger host for the reduction instances.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5d8a37385309e9f77914fbe7062ceb41c66fbc4b97cfddbd6b6bd16bf7a2e295",
+  "repository": "lean4human/L4H-20261215-074034-96B8-VariableFibrePathBlowupSignedStateNPCompleteness",
+  "reviewer_operation": "site-review-p5wiPc0UVehEUB-HzMFQTrGBYcnBoryUZwI3mT5wuNg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "冻结稿英中文本在图族、增益约束、宿主阶数、显式输入和多对一 NP 完全性上逐项一致。第 18 页 §6 第三问第二分句询问 q 作为输入时的复杂度。第 9 页定理 4.5 的陈述固定 q，给出 q=2 时在 P、每个固定 q≥3 时 NP 完全。可变 q 的书面覆盖来自该定理证明中分别给出的证书及归约。\n\nCorollary 3.3 on page 6 gives the minimum order and the full fibre cosets is+H in every abelian host at that order. The quotient is cyclic of order r+1 generated by s+H. With all edges forward, each projects to s+H. Consequently an involution declaration is impossible and the signs within each class must agree. Writing labels as is+h_v and gains as ε_c s+δ_c cancels the quotient step in (2) and leaves (7), with distinct h_v in each fibre. Conversely take Z/(r+1) × H with labels (i,h_v), gains (ε_c,δ_c) and connection set {1,−1} × H. Among the occupied residues 0,…,r−1 a difference of ±1 modulo r+1 occurs exactly for consecutive indices, since ordinary differences have absolute value at most r−1. This proves the inducedness and state conditions of the split construction in Theorem 4.2 on page 8.\n\n定理 4.5 第 9 页的循环因子证书利用完整边表 M≤L 统一限制 r、q、rq 和类数。猜测总积为 q 的循环因子和各顶点及类的坐标，核验投影方向、无对合声明、边方程及同纤维单射。因子数至多 log₂q，每个因子阶和坐标至多 O(1+log q) 位。核验不需枚举所有阿贝尔群。第 10 页的归约取 q=3，把每条输入边的着色不等式写成同尾箭头的两个头必须有不同纤维坐标。正向从可行宿主取三个纤维坐标当颜色，反向把着色扩成每个纤维的双射并选取单例类的实际差。这一固定三元纤维切片嵌在可变 q 的语言内，归约保持两向成员关系并可与到三染色的多项式归约复合。两段现有书面论证合起来给出完整分类，具体二进制格式、无效词处理及统一位复杂度见对应审查条目。",
+  "source_digest": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a",
+  "target_id": "proposition"
+}
