@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-074034-96B8-VariableFibrePathBlowupSignedStateNPCompleteness",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "state": "preparing",
+      "target_digest": "69a7de07e08c78e93588e38bfeab2a82c1afd372d268cfa6abd361e00e9f5150",
+      "source": {
+        "revision": "da2a724425e29be00c8b25e1a5f18a89e755cd2e",
+        "path": "README.md",
+        "sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a",
+        "authors": [
+          "Rigobert Fokam Souop",
+          "Laurent Bitjoka"
+        ],
+        "locator": "Section 6, third question, second clause, page 18. The explicit input is specified in Section 4.3, pages 9–10. 第 18 页第 6 节第三问第二分句。显式输入见第 9–10 页第 4.3 节。",
+        "prior_credit": "Fokam Souop and Bitjoka posed the question in Section 6. The verifier in the proof of Theorem 4.5 works uniformly with the fibre size supplied, using Theorem 4.2. The same proof gives hardness on the fixed slice of fibre size three. Their two arguments directly give the explicit-input classification. 原作者在第 6 节提出问题。定理 4.5 的证明借助定理 4.2 给出可统一核验不同纤维大小的证书，并在固定三元纤维时给出困难性归约。两段论证直接得出显式输入的复杂度分类。"
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $r\\ge 4$ and $q\\ge 2$ vary with the input. The graph $P_r[q]$ consists of $r$ ordered independent fibres of $q$ vertices each, with all edges between consecutive fibres and no other edges. Given an explicit signed state on $P_r[q]$, decide whether it has an induced realization in a finite abelian Cayley graph on exactly $(r+1)q$ vertices. Prove that this decision problem is NP-complete under polynomial-time many-one reductions.",
+          "title": "NP-completeness of signed-state realization on path blow-ups with variable fibre size",
+          "value": "Formalizing the classification makes the explicit input model and the polynomial certificate bound precise. It also identifies the fixed three-element fibre slice that supplies hardness for variable fibre size."
+        },
+        "zh": {
+          "statement": "令 $r\\ge 4$ 和 $q\\ge 2$ 随输入变化。图 $P_r[q]$ 由 $r$ 个有序的纤维组成，每个纤维都是 $q$ 点独立集，相邻纤维完全相连，其余纤维之间无边。给定 $P_r[q]$ 上的显式带符号状态，判定它能否在恰有 $(r+1)q$ 个顶点的有限阿贝尔 Cayley 图中诱导实现。证明该判定问题在多项式时间多对一归约下是 NP 完全的。",
+          "title": "可变纤维大小的路径膨胀上带符号状态实现问题的 NP 完全性",
+          "value": "形式化明确显式输入模型和多项式证书界，并指出固定三元纤维的子问题如何给出可变纤维大小时的困难性。"
+        }
+      }
+    }
+  }
 }
