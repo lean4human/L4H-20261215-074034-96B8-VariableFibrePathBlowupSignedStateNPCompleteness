@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $r\\ge 4$ and $q\\ge 2$ vary with the input. The graph $P_r[q]$ consists of $r$ ordered independent fibres of $q$ vertices each, with all edges between consecutive fibres and no other edges.",
+      "id": "input-domain",
+      "lean_fragment": "def PathBlowupSignedState.Valid (inst : PathBlowupSignedState.Instance) : Prop :=\n  4 ≤ inst.pathSize ∧\n  2 ≤ inst.fibreSize ∧\n  inst.edgeCodes.length = (inst.pathSize - 1) * inst.fibreSize * inst.fibreSize ∧\n  (∀ code ∈ inst.edgeCodes, code / 2 < inst.involutions.length) ∧\n  (∀ j < inst.involutions.length, ∃ code ∈ inst.edgeCodes, code / 2 = j)\n\nabbrev PathBlowupSignedState.Vertex (inst : PathBlowupSignedState.Instance) :=\n  Fin inst.pathSize × Fin inst.fibreSize\n\ndef PathBlowupSignedState.Adjacent {inst : PathBlowupSignedState.Instance}\n    (u v : PathBlowupSignedState.Vertex inst) : Prop :=\n  u.1.val + 1 = v.1.val ∨ v.1.val + 1 = u.1.val",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The binary input encodes $r$, $q$, and the length of the full edge table, then all signed class codes in fibre, tail, head order and one involution bit per class. Bit strings that fail to encode a valid instance are rejected.",
+      "id": "explicit-encoding",
+      "lean_fragment": "abbrev PathBlowupSignedState.Word := List Bool\n\n/-- Write each bit after a marker bit, and append a zero marker to the block. -/\ndef PathBlowupSignedState.bitBlock (bits : PathBlowupSignedState.Word) :\n    PathBlowupSignedState.Word :=\n  bits.flatMap (fun bit => [true, bit]) ++ [false]\n\ndef PathBlowupSignedState.natBlock (n : ℕ) : PathBlowupSignedState.Word :=\n  PathBlowupSignedState.bitBlock (Computability.encodeNat n)\n\ndef PathBlowupSignedState.verifierInput\n    (input : PathBlowupSignedState.Word × PathBlowupSignedState.Word) :\n    PathBlowupSignedState.Word :=\n  PathBlowupSignedState.bitBlock input.1 ++ input.2\n\nstructure PathBlowupSignedState.Instance where\n  pathSize : ℕ\n  fibreSize : ℕ\n  edgeCodes : List ℕ\n  involutions : List Bool\n\n/-- The edge table lists every forward edge in fibre, tail, head order.\n    An edge code is twice its zero-based class index plus its sign bit. -/\ndef PathBlowupSignedState.encode (inst : PathBlowupSignedState.Instance) :\n    PathBlowupSignedState.Word :=\n  PathBlowupSignedState.natBlock inst.pathSize ++ PathBlowupSignedState.natBlock inst.fibreSize ++\n    PathBlowupSignedState.natBlock inst.edgeCodes.length ++\n    inst.edgeCodes.flatMap PathBlowupSignedState.natBlock ++ inst.involutions\n\ndef PathBlowupSignedState.Valid (inst : PathBlowupSignedState.Instance) : Prop :=\n  4 ≤ inst.pathSize ∧\n  2 ≤ inst.fibreSize ∧\n  inst.edgeCodes.length = (inst.pathSize - 1) * inst.fibreSize * inst.fibreSize ∧\n  (∀ code ∈ inst.edgeCodes, code / 2 < inst.involutions.length) ∧\n  (∀ j < inst.involutions.length, ∃ code ∈ inst.edgeCodes, code / 2 = j)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Orient all edges from the earlier fibre to the later fibre. A signed state partitions all edges into nonempty classes, gives each oriented edge $e$ a sign $\\sigma_e\\in\\{1,-1\\}$, and marks the classes declared to be involutions. For $e=(u,v)$ in class $c(e)$, the labelling must satisfy $f(v)-f(u)=\\sigma_e g_{c(e)}$. A marked class $c$ requires $2g_c=0$. Distinct classes may use the same gain up to sign.",
+      "id": "signed-state",
+      "lean_fragment": "    (∀ (u v : PathBlowupSignedState.Vertex inst), u.1.val + 1 = v.1.val →\n      let edgeIndex := (u.1.val * inst.fibreSize + u.2.val) * inst.fibreSize + v.2.val\n      ∃ code : ℕ, inst.edgeCodes[edgeIndex]? = some code ∧\n        label v - label u = (if code % 2 = 0 then gain (code / 2) else -gain (code / 2))) ∧\n    (∀ j : ℕ, inst.involutions[j]? = some true → gain j + gain j = 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Given an explicit signed state on $P_r[q]$, decide whether it has an induced realization in a finite abelian Cayley graph on exactly $(r+1)q$ vertices.",
+      "id": "host-order",
+      "lean_fragment": "def PathBlowupSignedState.Realizable (inst : PathBlowupSignedState.Instance) : Prop :=\n  ∃ (A : Type) (_ : AddCommGroup A) (_ : Fintype A) (connection : Set A)\n    (label : PathBlowupSignedState.Vertex inst → A) (gain : ℕ → A),\n    Fintype.card A = (inst.pathSize + 1) * inst.fibreSize ∧\n    0 ∉ connection ∧\n    (∀ a ∈ connection, -a ∈ connection) ∧\n    Function.Injective label ∧\n    (∀ (u v : PathBlowupSignedState.Vertex inst), u ≠ v →\n      (PathBlowupSignedState.Adjacent (inst := inst) u v ↔ label v - label u ∈ connection)) ∧\n    (∀ (u v : PathBlowupSignedState.Vertex inst), u.1.val + 1 = v.1.val →\n      let edgeIndex := (u.1.val * inst.fibreSize + u.2.val) * inst.fibreSize + v.2.val\n      ∃ code : ℕ, inst.edgeCodes[edgeIndex]? = some code ∧\n        label v - label u = (if code % 2 = 0 then gain (code / 2) else -gain (code / 2))) ∧\n    (∀ j : ℕ, inst.involutions[j]? = some true → gain j + gain j = 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The host has a finite abelian group $A$, a symmetric connection set $S\\subseteq A\\setminus\\{0\\}$, and an injective labelling $f$ of the input vertices. For distinct vertices $u,v$, adjacency is equivalent to $f(v)-f(u)\\in S$.",
+      "id": "induced-labelling",
+      "lean_fragment": "def PathBlowupSignedState.Realizable (inst : PathBlowupSignedState.Instance) : Prop :=\n  ∃ (A : Type) (_ : AddCommGroup A) (_ : Fintype A) (connection : Set A)\n    (label : PathBlowupSignedState.Vertex inst → A) (gain : ℕ → A),\n    Fintype.card A = (inst.pathSize + 1) * inst.fibreSize ∧\n    0 ∉ connection ∧\n    (∀ a ∈ connection, -a ∈ connection) ∧\n    Function.Injective label ∧\n    (∀ (u v : PathBlowupSignedState.Vertex inst), u ≠ v →\n      (PathBlowupSignedState.Adjacent (inst := inst) u v ↔ label v - label u ∈ connection)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Bit strings that fail to encode a valid instance are rejected.",
+      "id": "decision-language",
+      "lean_fragment": "def PathBlowupSignedState.language (word : PathBlowupSignedState.Word) : Prop :=\n  ∃ inst : PathBlowupSignedState.Instance,\n    PathBlowupSignedState.encode inst = word ∧\n    PathBlowupSignedState.Valid inst ∧ PathBlowupSignedState.Realizable inst",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that this decision problem is NP-complete under polynomial-time many-one reductions.",
+      "id": "np-membership",
+      "lean_fragment": "def PathBlowupSignedState.InNP (lang : PathBlowupSignedState.Word → Prop) : Prop :=\n  ∃ (bound : Polynomial ℕ) (verify : PathBlowupSignedState.Word × PathBlowupSignedState.Word → Bool),\n    Nonempty (Turing.TM2ComputableInPolyTime\n      PathBlowupSignedState.verifierInput (fun b : Bool => [b]) verify) ∧\n    ∀ input, lang input ↔\n      ∃ witness : PathBlowupSignedState.Word,\n        witness.length ≤ bound.eval input.length ∧ verify (input, witness) = true",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that this decision problem is NP-complete under polynomial-time many-one reductions.",
+      "id": "np-hardness",
+      "lean_fragment": "def PathBlowupSignedState.ReducesTo (source target : PathBlowupSignedState.Word → Prop) : Prop :=\n  ∃ f : PathBlowupSignedState.Word → PathBlowupSignedState.Word,\n    Nonempty (Turing.TM2ComputableInPolyTime\n      (fun w : PathBlowupSignedState.Word => w) (fun w : PathBlowupSignedState.Word => w) f) ∧\n    ∀ word, source word ↔ target (f word)\n\n/-- Section 6, question 3, variable fibre size, with the explicit encoding of Section 4.3. -/\ndef wishpool_target_prop : Prop :=\n  PathBlowupSignedState.InNP PathBlowupSignedState.language ∧\n  ∀ source : PathBlowupSignedState.Word → Prop,\n    PathBlowupSignedState.InNP source →\n      PathBlowupSignedState.ReducesTo source PathBlowupSignedState.language",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-da2a724425e29be00c8b25e1a5f18a89e755cd2e",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the explicit binary decision language and polynomial-time many-one NP-completeness. A cyclic-factor certificate establishes membership uniformly for variable fibre size, and the fixed ternary slice supplies hardness.",
+      "credit": "Rigobert Fokam Souop and Laurent Bitjoka pose the variable fibre size question in section six of their paper. The proof of Theorem 4.5 gives a verification argument using Theorem 4.2 and a reduction from three-colourability at fibre size three.",
+      "motivation": "A prescribed signed state constrains which edge gains can agree in a minimum-order abelian Cayley host. Section 6 asks how the feasibility decision scales when the fibre size itself is input.",
+      "statement": "Let $r\\ge 4$ and $q\\ge 2$ vary with the input. The graph $P_r[q]$ consists of $r$ ordered independent fibres of $q$ vertices each, with all edges between consecutive fibres and no other edges. Given an explicit signed state on $P_r[q]$, decide whether it has an induced realization in a finite abelian Cayley graph on exactly $(r+1)q$ vertices. Prove that this decision problem is NP-complete under polynomial-time many-one reductions.",
+      "title": "NP-completeness of signed-state realization on path blow-ups with variable fibre size"
+    },
+    "zh": {
+      "contribution": "冻结目标形式化显式二进制判定语言及多项式时间多对一归约下的 NP 完全性。循环因子证书统一给出可变纤维大小时的 NP 上界，固定三元纤维切片给出 NP 困难性。",
+      "credit": "Rigobert Fokam Souop 与 Laurent Bitjoka 在论文第六节提出可变纤维大小一问。定理 4.5 的证明借助定理 4.2 给出核验论证，并在纤维大小为三时给出三染色归约。",
+      "motivation": "给定带符号状态会限制最小阶阿贝尔 Cayley 宿主中哪些边增益可以相同。论文第 6 节询问纤维大小也作为输入时，这一可行性判定的复杂度。",
+      "statement": "令 $r\\ge 4$ 和 $q\\ge 2$ 随输入变化。图 $P_r[q]$ 由 $r$ 个有序的纤维组成，每个纤维都是 $q$ 点独立集，相邻纤维完全相连，其余纤维之间无边。给定 $P_r[q]$ 上的显式带符号状态，判定它能否在恰有 $(r+1)q$ 个顶点的有限阿贝尔 Cayley 图中诱导实现。证明该判定问题在多项式时间多对一归约下是 NP 完全的。",
+      "title": "可变纤维大小的路径膨胀上带符号状态实现问题的 NP 完全性"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-074034-96B8-VariableFibrePathBlowupSignedStateNPCompleteness",
+  "review_scope": {
+    "boundary_cases": "The limits are r=4 and q=2 and malformed words are rejected. The q=2 slice is in P, q=3 supplies hardness, and the uniform certificate allows composite q.",
+    "correspondence": {
+      "conclusion": "The target is membership of the explicit Boolean-word language in NP together with a polynomial-time many-one reduction from every language in NP. Both translations state the same classification.",
+      "correspondence": "The frozen README anchors each clause and the pinned Lean code defines the decision language and both complexity clauses. Theorem 4.5 states the fixed-q classification, while the variable-q conclusion follows from the two audited parts of its proof.",
+      "definitions": "The introduction defines path blow-ups and induced Cayley realizations, and §2 gives signed gain classes and declarations. Section 4.3 page 9 says “The input lists the vertices and edges, the signed class of each edge oriented by vertex\norder, and the declared involution classes.” The ordered version can use the size headers and complete edge table.",
+      "hypotheses": "The path size r≥4, fibre size q≥2 as part of the input, and exact host order (r+1)q agree in both translations and in Valid and Realizable.",
+      "reviewer": "site-review-p5wiPc0UVehEUB-HzMFQTrGBYcnBoryUZwI3mT5wuNg",
+      "scope": "The selected part of §6 concerns a supplied explicit signed state at the prescribed order. The bounded-nonsingleton-class branch, unrestricted host search and degree minimization concern separate questions.",
+      "source_statement": "arXiv:2612.18350v1, page 18, §6, third question. “Does the signed-state problem remain NP-complete when the number of\nnonsingleton classes is bounded, and what is its complexity when q is part of the input?” The selected second clause is “and what is its complexity when q is part of the input?” Both registered translations state the NP-complete classification on explicit input."
+    },
+    "dependencies": "Paper §2, Corollary 3.3, Theorem 4.2, §4.3 and the proof of Theorem 4.5 supply the mathematical setting and proof. The computational model uses mathlib binary natural encoding and polynomial-time TM2 witnesses.",
+    "domains": "Words are finite lists of Booleans, vertex indices have sizes r and q, and the existential host ranges over finite abelian groups. The hardness quantifier ranges over all Boolean-word languages in NP.",
+    "nonvacuity": "At the target order root states are feasible whereas a declared involution prevents feasibility. The ternary reduction maps both colourable and noncolourable graphs to valid signed states.",
+    "preparer": "site-publication-da2a724425e29be00c8b25e1a5f18a89e755cd2e",
+    "reviewer": "site-review-p5wiPc0UVehEUB-HzMFQTrGBYcnBoryUZwI3mT5wuNg",
+    "source_sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a",
+    "target_digest": "69a7de07e08c78e93588e38bfeab2a82c1afd372d268cfa6abd361e00e9f5150"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Rigobert Fokam Souop",
+      "Laurent Bitjoka"
+    ],
+    "locator": "Section 6, third question, second clause, page 18. The explicit input is specified in Section 4.3, pages 9–10. 第 18 页第 6 节第三问第二分句。显式输入见第 9–10 页第 4.3 节。",
+    "path": "README.md",
+    "prior_credit": "Fokam Souop and Bitjoka posed the question in Section 6. The verifier in the proof of Theorem 4.5 works uniformly with the fibre size supplied, using Theorem 4.2. The same proof gives hardness on the fixed slice of fibre size three. Their two arguments directly give the explicit-input classification. 原作者在第 6 节提出问题。定理 4.5 的证明借助定理 4.2 给出可统一核验不同纤维大小的证书，并在固定三元纤维时给出困难性归约。两段论证直接得出显式输入的复杂度分类。",
+    "revision": "da2a724425e29be00c8b25e1a5f18a89e755cd2e",
+    "sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a"
+  },
+  "source_digest": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a",
+  "sources": {
+    "README.md": {
+      "sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Computability.TuringMachine.Computable\nimport Mathlib.Algebra.Group.Defs\nimport Mathlib.Data.Fintype.Card\nimport Mathlib.Data.Set.Basic\n\nabbrev PathBlowupSignedState.Word := List Bool\n\n/-- Write each bit after a marker bit, and append a zero marker to the block. -/\ndef PathBlowupSignedState.bitBlock (bits : PathBlowupSignedState.Word) :\n    PathBlowupSignedState.Word :=\n  bits.flatMap (fun bit => [true, bit]) ++ [false]\n\ndef PathBlowupSignedState.natBlock (n : ℕ) : PathBlowupSignedState.Word :=\n  PathBlowupSignedState.bitBlock (Computability.encodeNat n)\n\ndef PathBlowupSignedState.verifierInput\n    (input : PathBlowupSignedState.Word × PathBlowupSignedState.Word) :\n    PathBlowupSignedState.Word :=\n  PathBlowupSignedState.bitBlock input.1 ++ input.2\n\nstructure PathBlowupSignedState.Instance where\n  pathSize : ℕ\n  fibreSize : ℕ\n  edgeCodes : List ℕ\n  involutions : List Bool\n\n/-- The edge table lists every forward edge in fibre, tail, head order.\n    An edge code is twice its zero-based class index plus its sign bit. -/\ndef PathBlowupSignedState.encode (inst : PathBlowupSignedState.Instance) :\n    PathBlowupSignedState.Word :=\n  PathBlowupSignedState.natBlock inst.pathSize ++ PathBlowupSignedState.natBlock inst.fibreSize ++\n    PathBlowupSignedState.natBlock inst.edgeCodes.length ++\n    inst.edgeCodes.flatMap PathBlowupSignedState.natBlock ++ inst.involutions\n\ndef PathBlowupSignedState.Valid (inst : PathBlowupSignedState.Instance) : Prop :=\n  4 ≤ inst.pathSize ∧\n  2 ≤ inst.fibreSize ∧\n  inst.edgeCodes.length = (inst.pathSize - 1) * inst.fibreSize * inst.fibreSize ∧\n  (∀ code ∈ inst.edgeCodes, code / 2 < inst.involutions.length) ∧\n  (∀ j < inst.involutions.length, ∃ code ∈ inst.edgeCodes, code / 2 = j)\n\nabbrev PathBlowupSignedState.Vertex (inst : PathBlowupSignedState.Instance) :=\n  Fin inst.pathSize × Fin inst.fibreSize\n\ndef PathBlowupSignedState.Adjacent {inst : PathBlowupSignedState.Instance}\n    (u v : PathBlowupSignedState.Vertex inst) : Prop :=\n  u.1.val + 1 = v.1.val ∨ v.1.val + 1 = u.1.val\n\ndef PathBlowupSignedState.Realizable (inst : PathBlowupSignedState.Instance) : Prop :=\n  ∃ (A : Type) (_ : AddCommGroup A) (_ : Fintype A) (connection : Set A)\n    (label : PathBlowupSignedState.Vertex inst → A) (gain : ℕ → A),\n    Fintype.card A = (inst.pathSize + 1) * inst.fibreSize ∧\n    0 ∉ connection ∧\n    (∀ a ∈ connection, -a ∈ connection) ∧\n    Function.Injective label ∧\n    (∀ (u v : PathBlowupSignedState.Vertex inst), u ≠ v →\n      (PathBlowupSignedState.Adjacent (inst := inst) u v ↔ label v - label u ∈ connection)) ∧\n    (∀ (u v : PathBlowupSignedState.Vertex inst), u.1.val + 1 = v.1.val →\n      let edgeIndex := (u.1.val * inst.fibreSize + u.2.val) * inst.fibreSize + v.2.val\n      ∃ code : ℕ, inst.edgeCodes[edgeIndex]? = some code ∧\n        label v - label u = (if code % 2 = 0 then gain (code / 2) else -gain (code / 2))) ∧\n    (∀ j : ℕ, inst.involutions[j]? = some true → gain j + gain j = 0)\n\ndef PathBlowupSignedState.language (word : PathBlowupSignedState.Word) : Prop :=\n  ∃ inst : PathBlowupSignedState.Instance,\n    PathBlowupSignedState.encode inst = word ∧\n    PathBlowupSignedState.Valid inst ∧ PathBlowupSignedState.Realizable inst\n\ndef PathBlowupSignedState.InNP (lang : PathBlowupSignedState.Word → Prop) : Prop :=\n  ∃ (bound : Polynomial ℕ) (verify : PathBlowupSignedState.Word × PathBlowupSignedState.Word → Bool),\n    Nonempty (Turing.TM2ComputableInPolyTime\n      PathBlowupSignedState.verifierInput (fun b : Bool => [b]) verify) ∧\n    ∀ input, lang input ↔\n      ∃ witness : PathBlowupSignedState.Word,\n        witness.length ≤ bound.eval input.length ∧ verify (input, witness) = true\n\ndef PathBlowupSignedState.ReducesTo (source target : PathBlowupSignedState.Word → Prop) : Prop :=\n  ∃ f : PathBlowupSignedState.Word → PathBlowupSignedState.Word,\n    Nonempty (Turing.TM2ComputableInPolyTime\n      (fun w : PathBlowupSignedState.Word => w) (fun w : PathBlowupSignedState.Word => w) f) ∧\n    ∀ word, source word ↔ target (f word)\n\n/-- Section 6, question 3, variable fibre size, with the explicit encoding of Section 4.3. -/\ndef wishpool_target_prop : Prop :=\n  PathBlowupSignedState.InNP PathBlowupSignedState.language ∧\n  ∀ source : PathBlowupSignedState.Word → Prop,\n    PathBlowupSignedState.InNP source →\n      PathBlowupSignedState.ReducesTo source PathBlowupSignedState.language\n",
+    "state": "preparing",
+    "target_digest": "69a7de07e08c78e93588e38bfeab2a82c1afd372d268cfa6abd361e00e9f5150"
+  },
+  "target_id": "proposition"
+}
