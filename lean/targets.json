@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "written-result",
-      "state": "preparing",
-      "target_digest": "69a7de07e08c78e93588e38bfeab2a82c1afd372d268cfa6abd361e00e9f5150",
-      "source": {
-        "revision": "da2a724425e29be00c8b25e1a5f18a89e755cd2e",
-        "path": "README.md",
-        "sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a",
-        "authors": [
-          "Rigobert Fokam Souop",
-          "Laurent Bitjoka"
-        ],
-        "locator": "Section 6, third question, second clause, page 18. The explicit input is specified in Section 4.3, pages 9–10. 第 18 页第 6 节第三问第二分句。显式输入见第 9–10 页第 4.3 节。",
-        "prior_credit": "Fokam Souop and Bitjoka posed the question in Section 6. The verifier in the proof of Theorem 4.5 works uniformly with the fibre size supplied, using Theorem 4.2. The same proof gives hardness on the fixed slice of fibre size three. Their two arguments directly give the explicit-input classification. 原作者在第 6 节提出问题。定理 4.5 的证明借助定理 4.2 给出可统一核验不同纤维大小的证书，并在固定三元纤维时给出困难性归约。两段论证直接得出显式输入的复杂度分类。"
-      },
       "reading": {
         "en": {
           "statement": "Let $r\\ge 4$ and $q\\ge 2$ vary with the input. The graph $P_r[q]$ consists of $r$ ordered independent fibres of $q$ vertices each, with all edges between consecutive fibres and no other edges. Given an explicit signed state on $P_r[q]$, decide whether it has an induced realization in a finite abelian Cayley graph on exactly $(r+1)q$ vertices. Prove that this decision problem is NP-complete under polynomial-time many-one reductions.",
@@ -36,7 +23,44 @@
           "title": "可变纤维大小的路径膨胀上带符号状态实现问题的 NP 完全性",
           "value": "形式化明确显式输入模型和多项式证书界，并指出固定三元纤维的子问题如何给出可变纤维大小时的困难性。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The limits are r=4 and q=2 and malformed words are rejected. The q=2 slice is in P, q=3 supplies hardness, and the uniform certificate allows composite q.",
+        "correspondence": {
+          "conclusion": "The target is membership of the explicit Boolean-word language in NP together with a polynomial-time many-one reduction from every language in NP. Both translations state the same classification.",
+          "correspondence": "The frozen README anchors each clause and the pinned Lean code defines the decision language and both complexity clauses. Theorem 4.5 states the fixed-q classification, while the variable-q conclusion follows from the two audited parts of its proof.",
+          "definitions": "The introduction defines path blow-ups and induced Cayley realizations, and §2 gives signed gain classes and declarations. Section 4.3 page 9 says “The input lists the vertices and edges, the signed class of each edge oriented by vertex\norder, and the declared involution classes.” The ordered version can use the size headers and complete edge table.",
+          "hypotheses": "The path size r≥4, fibre size q≥2 as part of the input, and exact host order (r+1)q agree in both translations and in Valid and Realizable.",
+          "reviewer": "site-review-p5wiPc0UVehEUB-HzMFQTrGBYcnBoryUZwI3mT5wuNg",
+          "scope": "The selected part of §6 concerns a supplied explicit signed state at the prescribed order. The bounded-nonsingleton-class branch, unrestricted host search and degree minimization concern separate questions.",
+          "source_statement": "arXiv:2612.18350v1, page 18, §6, third question. “Does the signed-state problem remain NP-complete when the number of\nnonsingleton classes is bounded, and what is its complexity when q is part of the input?” The selected second clause is “and what is its complexity when q is part of the input?” Both registered translations state the NP-complete classification on explicit input."
+        },
+        "dependencies": "Paper §2, Corollary 3.3, Theorem 4.2, §4.3 and the proof of Theorem 4.5 supply the mathematical setting and proof. The computational model uses mathlib binary natural encoding and polynomial-time TM2 witnesses.",
+        "domains": "Words are finite lists of Booleans, vertex indices have sizes r and q, and the existential host ranges over finite abelian groups. The hardness quantifier ranges over all Boolean-word languages in NP.",
+        "evidence": {
+          "audit_sha256": "c1f8d0ccd9870801bd6ebd3656466813ed797ad24b65e3bb87e738caf500adb2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5d8a37385309e9f77914fbe7062ceb41c66fbc4b97cfddbd6b6bd16bf7a2e295"
+        },
+        "nonvacuity": "At the target order root states are feasible whereas a declared involution prevents feasibility. The ternary reduction maps both colourable and noncolourable graphs to valid signed states.",
+        "preparer": "site-publication-da2a724425e29be00c8b25e1a5f18a89e755cd2e",
+        "reviewer": "site-review-p5wiPc0UVehEUB-HzMFQTrGBYcnBoryUZwI3mT5wuNg",
+        "source_sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a",
+        "target_digest": "69a7de07e08c78e93588e38bfeab2a82c1afd372d268cfa6abd361e00e9f5150"
+      },
+      "source": {
+        "authors": [
+          "Rigobert Fokam Souop",
+          "Laurent Bitjoka"
+        ],
+        "locator": "Section 6, third question, second clause, page 18. The explicit input is specified in Section 4.3, pages 9–10. 第 18 页第 6 节第三问第二分句。显式输入见第 9–10 页第 4.3 节。",
+        "path": "README.md",
+        "prior_credit": "Fokam Souop and Bitjoka posed the question in Section 6. The verifier in the proof of Theorem 4.5 works uniformly with the fibre size supplied, using Theorem 4.2. The same proof gives hardness on the fixed slice of fibre size three. Their two arguments directly give the explicit-input classification. 原作者在第 6 节提出问题。定理 4.5 的证明借助定理 4.2 给出可统一核验不同纤维大小的证书，并在固定三元纤维时给出困难性归约。两段论证直接得出显式输入的复杂度分类。",
+        "revision": "da2a724425e29be00c8b25e1a5f18a89e755cd2e",
+        "sha256": "3b69290aadd352adc5ed9135c7e667681a630a65cb0a805b327f53a8a62cf41a"
+      },
+      "state": "ready",
+      "target_digest": "69a7de07e08c78e93588e38bfeab2a82c1afd372d268cfa6abd361e00e9f5150"
     }
   }
 }
